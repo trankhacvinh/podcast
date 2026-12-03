@@ -1,0 +1,306 @@
+{
+  "version": 3,
+  "series": {
+    "title": "Học cách yêu – Học cách sống",
+    "subtitle": "Một khoảng lặng để hiểu mình, hiểu người.",
+    "season": "Season 01",
+    "author": "Học cách yêu · Học cách sống"
+  },
+  "settings": {
+    "defaultTheme": "auto",
+    "autoplayNext": true,
+    "remoteAudioCors": false,
+    "themeHours": {
+      "morning": 5,
+      "noon": 11,
+      "evening": 17,
+      "night": 22
+    },
+    "demoAudio": "audio/demo-ambient.mp3",
+    "ambient": {
+      "default": "off",
+      "volume": 0.14,
+      "followTheme": {
+        "morning": "forest",
+        "noon": "music",
+        "evening": "fire",
+        "night": "rain"
+      },
+      "tracks": [
+        {
+          "id": "rain",
+          "title": "Mưa nhẹ",
+          "audio": "audio/ambient/rain.mp3"
+        },
+        {
+          "id": "ocean",
+          "title": "Sóng biển",
+          "audio": "audio/ambient/ocean.mp3"
+        },
+        {
+          "id": "forest",
+          "title": "Gió & chim sớm",
+          "audio": "audio/ambient/forest.mp3"
+        },
+        {
+          "id": "fire",
+          "title": "Lửa tí tách",
+          "audio": "audio/ambient/fire.mp3"
+        },
+        {
+          "id": "music",
+          "title": "Nhạc nền dịu",
+          "audio": "audio/ambient/ambient.mp3"
+        }
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "id": "chuong-01",
+      "number": 1,
+      "title": "Hiểu chính mình",
+      "cover": "assets/chapter-01.svg",
+      "background": "assets/chapter-01.svg",
+      "episodes": [
+        {
+          "id": "EP01",
+          "title": "Giá trị bản thân và nỗi sợ mất giá",
+          "description": "Ai có quyền định giá chúng ta?",
+          "audio": "audio/chuong-01-ep1.mp3"
+        },
+        {
+          "id": "EP02",
+          "title": "Bạn đang sống cho mình hay sống trong mắt người khác?",
+          "description": "Kỳ vọng xã hội, so sánh và nhu cầu công nhận ảnh hưởng thế nào đến lựa chọn?",
+          "audio": "audio/chuong-01-ep2.mp3"
+        },
+        {
+          "id": "EP03",
+          "title": "Yêu bản thân thực sự là gì?",
+          "description": "Yêu mình khác ích kỷ, nuông chiều và né tránh trách nhiệm ra sao?",
+          "audio": "audio/chuong-01-ep3.mp3"
+        },
+        {
+          "id": "EP04",
+          "title": "Tại sao chúng ta sợ cô đơn?",
+          "description": "Ở một mình khác cô đơn và sợ bị bỏ rơi thế nào?",
+          "audio": "audio/chuong-01-ep4.mp3"
+        },
+        {
+          "id": "EP05",
+          "title": "Tuổi thơ ảnh hưởng đến cách chúng ta yêu như thế nào?",
+          "description": "Trải nghiệm sớm có thể hình thành khuôn mẫu tình cảm ra sao?",
+          "audio": "audio/chuong-01-ep5.mp3"
+        }
+      ],
+      "description": "Trở về với chính mình. Hiểu giá trị, nỗi cô đơn và những điều đã định hình cách ta yêu.",
+      "quote": "Hiểu mình là nơi hành trình bắt đầu."
+    },
+    {
+      "id": "chuong-02",
+      "number": 2,
+      "title": "Hiểu bản chất tình yêu",
+      "cover": "assets/chapter-02.svg",
+      "background": "assets/chapter-02.svg",
+      "episodes": [
+        {
+          "id": "EP06",
+          "title": "Tình yêu là gì?",
+          "description": "Cảm xúc, thân mật, gắn bó, cam kết và trách nhiệm liên hệ ra sao?",
+          "audio": "audio/chuong-02-ep1.mp3"
+        },
+        {
+          "id": "EP07",
+          "title": "Yêu nhiều tại sao vẫn thường xuyên chia tay?",
+          "description": "Nỗi sợ mất mát, sự phụ thuộc và vòng lặp níu kéo – xa cách",
+          "audio": "audio/chuong-02-ep2.mp3"
+        },
+        {
+          "id": "EP08",
+          "title": "Bốn kiểu gắn bó trong tình yêu",
+          "description": "Xu hướng gắn bó thay đổi thế nào theo người và hoàn cảnh?",
+          "audio": "audio/chuong-02-ep3.mp3"
+        },
+        {
+          "id": "EP09",
+          "title": "Được cần, được muốn, được yêu và được tôn trọng",
+          "description": "Làm sao phân biệt nhu cầu, ham muốn, yêu thương và tôn trọng?",
+          "audio": "audio/chuong-02-ep4.mp3"
+        },
+        {
+          "id": "EP10",
+          "title": "Yêu nhau nhưng không phù hợp",
+          "description": "Khi nào tình cảm không đủ để xây dựng tương lai chung?",
+          "audio": "audio/chuong-02-ep5.mp3"
+        }
+      ],
+      "description": "Lắng nghe nhịp đập của tình yêu, hiểu sự gắn bó và điều làm hai người thực sự phù hợp.",
+      "quote": "Tình yêu không chỉ là điều ta cảm thấy."
+    },
+    {
+      "id": "chuong-03",
+      "number": 3,
+      "title": "Học cách yêu lành mạnh",
+      "cover": "assets/chapter-03.svg",
+      "background": "assets/chapter-03.svg",
+      "episodes": [
+        {
+          "id": "EP11",
+          "title": "Một tình yêu lành mạnh có hình dáng như thế nào?",
+          "description": "Bảy yếu tố nền tảng thể hiện ra sao trong đời sống?",
+          "audio": "audio/chuong-03-ep1.mp3"
+        },
+        {
+          "id": "EP12",
+          "title": "Ranh giới cá nhân và sự kiểm soát",
+          "description": "Bảo vệ giới hạn khác áp đặt thế nào?",
+          "audio": "audio/chuong-03-ep2.mp3"
+        },
+        {
+          "id": "EP13",
+          "title": "Ghen tuông, tin tưởng và quyền riêng tư",
+          "description": "Làm thế nào xây dựng niềm tin mà không giám sát?",
+          "audio": "audio/chuong-03-ep3.mp3"
+        },
+        {
+          "id": "EP14",
+          "title": "Trách nhiệm cảm xúc trong tình yêu",
+          "description": "Tự điều chỉnh cảm xúc và đón nhận sự hỗ trợ ra sao?",
+          "audio": "audio/chuong-03-ep4.mp3"
+        },
+        {
+          "id": "EP15",
+          "title": "Nghệ thuật cãi nhau, xin lỗi và làm hòa",
+          "description": "Cách giải quyết bất đồng, nhận lỗi và sửa chữa",
+          "audio": "audio/chuong-03-ep5.mp3"
+        }
+      ],
+      "description": "Từ nhận thức đến hành động: lắng nghe, tôn trọng, thiết lập ranh giới và cùng sửa chữa.",
+      "quote": "Những điều nhỏ tạo nên một tình yêu lớn."
+    },
+    {
+      "id": "chuong-04",
+      "number": 4,
+      "title": "Sự an toàn trong tình yêu",
+      "cover": "assets/chapter-04.svg",
+      "background": "assets/chapter-04.svg",
+      "episodes": [
+        {
+          "id": "EP16",
+          "title": "Khi tình yêu không còn là nơi an toàn",
+          "description": "Nhận diện bạo lực, đe dọa, kiểm soát và tìm hỗ trợ",
+          "audio": "audio/chuong-04-ep1.mp3"
+        },
+        {
+          "id": "EP17",
+          "title": "Thao túng tâm lý và những lời nói nhân danh tình yêu",
+          "description": "Phân biệt khuôn mẫu thao túng với bất đồng thông thường",
+          "audio": "audio/chuong-04-ep2.mp3"
+        },
+        {
+          "id": "EP18",
+          "title": "Tình dục, tình yêu và quyền tự chủ cơ thể",
+          "description": "Đồng thuận, sức khỏe, ham muốn, giới hạn, trách nhiệm",
+          "audio": "audio/chuong-04-ep3.mp3"
+        },
+        {
+          "id": "EP19",
+          "title": "Quá khứ tình dục có làm một người mất giá?",
+          "description": "Trinh tiết, định kiến giới, xấu hổ và quyền lựa chọn",
+          "audio": "audio/chuong-04-ep4.mp3"
+        },
+        {
+          "id": "EP20",
+          "title": "Tiền bạc, sự hy sinh và quyền lực trong tình yêu",
+          "description": "Tự chủ tài chính, lợi dụng, kỳ vọng, chia sẻ trách nhiệm",
+          "audio": "audio/chuong-04-ep5.mp3"
+        }
+      ],
+      "description": "Một không gian để hiểu sự an toàn, quyền tự chủ, thân mật và những giới hạn cần được bảo vệ.",
+      "quote": "Yêu thương cần một nơi đủ an toàn."
+    },
+    {
+      "id": "chuong-05",
+      "number": 5,
+      "title": "Lựa chọn người đồng hành",
+      "cover": "assets/chapter-05.svg",
+      "background": "assets/chapter-05.svg",
+      "episodes": [
+        {
+          "id": "EP21",
+          "title": "Yêu con người thật hay yêu tiềm năng của họ?",
+          "description": "Vì sao hy vọng thay đổi đối phương có thể khiến ta mắc kẹt?",
+          "audio": "audio/chuong-05-ep1.mp3"
+        },
+        {
+          "id": "EP22",
+          "title": "Tình yêu vô điều kiện có thực sự tồn tại?",
+          "description": "Yêu thương khác chấp nhận mọi hành vi như thế nào?",
+          "audio": "audio/chuong-05-ep2.mp3"
+        },
+        {
+          "id": "EP23",
+          "title": "Lựa chọn người yêu và lựa chọn bạn đời",
+          "description": "Hấp dẫn khác tương thích và khả năng xây dựng gia đình",
+          "audio": "audio/chuong-05-ep3.mp3"
+        },
+        {
+          "id": "EP24",
+          "title": "Những điều cần nói với nhau trước khi kết hôn",
+          "description": "Tiền bạc, tình dục, con cái, sự nghiệp, gia đình, trách nhiệm",
+          "audio": "audio/chuong-05-ep4.mp3"
+        },
+        {
+          "id": "EP25",
+          "title": "Chung thủy, phản bội và cơ hội thứ hai",
+          "description": "Điều kiện cân nhắc sửa chữa niềm tin và quyền rời đi",
+          "audio": "audio/chuong-05-ep5.mp3"
+        }
+      ],
+      "description": "Nhìn xa hơn những rung động để lựa chọn một người có thể cùng mình đi qua đời sống thường ngày.",
+      "quote": "Chọn người để cùng sống, không chỉ để cùng yêu."
+    },
+    {
+      "id": "chuong-06",
+      "number": 6,
+      "title": "Buông bỏ và trưởng thành",
+      "cover": "assets/chapter-06.svg",
+      "background": "assets/chapter-06.svg",
+      "episodes": [
+        {
+          "id": "EP26",
+          "title": "Tại sao biết người ấy không tốt mà vẫn không thể rời đi?",
+          "description": "Gắn bó, hy vọng, rào cản thực tế và phụ thuộc",
+          "audio": "audio/chuong-06-ep1.mp3"
+        },
+        {
+          "id": "EP27",
+          "title": "Chi phí chìm trong tình yêu",
+          "description": "Quá khứ đã đầu tư ảnh hưởng quyết định tương lai ra sao?",
+          "audio": "audio/chuong-06-ep2.mp3"
+        },
+        {
+          "id": "EP28",
+          "title": "Khi nào nên cố gắng, khi nào nên dừng lại?",
+          "description": "Khó khăn có thể sửa chữa và giới hạn cần bảo vệ",
+          "audio": "audio/chuong-06-ep3.mp3"
+        },
+        {
+          "id": "EP29",
+          "title": "Chữa lành sau chia tay",
+          "description": "Đối diện mất mát và xây dựng lại bản sắc cá nhân",
+          "audio": "audio/chuong-06-ep4.mp3"
+        },
+        {
+          "id": "EP30",
+          "title": "Yêu hết lòng nhưng đừng đánh mất chính mình",
+          "description": "Tổng kết phẩm giá, tự chủ, tình yêu và cách sống",
+          "audio": "audio/chuong-06-ep5.mp3"
+        }
+      ],
+      "description": "Học cách buông bỏ, phục hồi và bước tiếp với một trái tim trưởng thành hơn.",
+      "quote": "Hãy yêu hết lòng, và tiếp tục sống cuộc đời mình."
+    }
+  ]
+}
