@@ -459,7 +459,15 @@ function setTheme(theme, instant) {
   if (S.panel === 'library') renderLibrary();
 }
 // Bản build offline nhúng ảnh dạng data URI (window.HCY_IMAGES) để WebGL đọc được cả khi mở bằng file://
-const sceneUrl = (chIdx, theme = S.theme) => { const p = `assets/lofi-${pad2(DATA.chapters[chIdx].number)}-${theme}.webp`; return (window.HCY_IMAGES && window.HCY_IMAGES[p]) || ROOT + p; };
+// Ảnh cảnh: assets/lofi-XX-<theme>.webp. XX lấy theo "scene" của chương, nếu không có thì theo số trong "cover"
+// (vd. chapter-04.svg → 04), cuối cùng theo số chương; vượt quá số cảnh có sẵn (settings.scenes, mặc định 6) thì quay vòng.
+function sceneNo(ch) {
+  const total = +DATA.settings?.scenes || 6;
+  let n = parseInt(ch.scene ?? /chapter-(\d+)/.exec(ch.cover || '')?.[1] ?? ch.number, 10);
+  if (!(n >= 1 && n <= total)) n = ((Math.max(0, n || 0) + total - 1) % total) + 1;
+  return pad2(n);
+}
+const sceneUrl = (chIdx, theme = S.theme) => { const p = `assets/lofi-${sceneNo(DATA.chapters[chIdx])}-${theme}.webp`; return (window.HCY_IMAGES && window.HCY_IMAGES[p]) || ROOT + p; };
 function showScene(instant) {
   const url = sceneUrl(S.ch);
   if (stage) stage.show(url, instant);
@@ -474,9 +482,22 @@ function epKey(ep) { return ep.audio; }
 function epDur(ep) { return PEAKS[ep.audio]?.duration || 0; }
 function epPos(ep) { return store.data.pos[epKey(ep)] || 0; }
 function epDone(ep) { return !!store.data.done[epKey(ep)]; }
+function findEp(key) {
+  for (let c = 0; c < DATA.chapters.length; c++) {
+    const e = DATA.chapters[c].episodes.findIndex(x => x.audio === key);
+    if (e >= 0) return { ch: c, ep: e };
+  }
+  return null;
+}
+function lastTrack() {
+  const l = store.data.last;
+  if (!l) return null;
+  if (l.audio) return findEp(l.audio);
+  return DATA.chapters[l.ch]?.episodes[l.ep] ? { ch: l.ch, ep: l.ep } : null; // dữ liệu lưu kiểu cũ
+}
 function resumeTarget(ch) {
   const eps = ch.episodes;
-  const last = store.data.last;
+  const last = lastTrack();
   if (last && last.ch === DATA.chapters.indexOf(ch) && !epDone(eps[last.ep])) return last.ep;
   const started = eps.findIndex(e => epPos(e) > 5 && !epDone(e));
   if (started >= 0) return started;
@@ -507,7 +528,7 @@ function renderCta() {
   cta.classList.toggle('is-playing', cur && S.playing);
   if (cur && S.playing) { $('#ctaMain').textContent = 'Đang phát'; $('#ctaSub').textContent = `${ep.id} · còn ${mins(dur - pos)}`; }
   else if (pos > 5) { $('#ctaMain').textContent = 'Nghe tiếp'; $('#ctaSub').textContent = `${ep.id} · còn ${mins(dur - pos)}`; }
-  else { $('#ctaMain').textContent = i === 0 ? 'Bắt đầu nghe' : 'Nghe ' + ep.id; $('#ctaSub').textContent = `${ep.id} · ${mins(dur)}`; }
+  else { $('#ctaMain').textContent = i === 0 ? 'Bắt đầu nghe' : 'Nghe ' + ep.id; $('#ctaSub').textContent = MISSING.has(ep.audio) && !LOCAL.has(ep.audio) ? `${ep.id} · chưa có audio` : dur ? `${ep.id} · ${mins(dur)}` : ep.id; }
   cta.dataset.ep = i;
 }
 function heroIn(dir = 1) {
@@ -523,7 +544,7 @@ async function goChapter(i, opts = {}) {
   i = (i + DATA.chapters.length) % DATA.chapters.length;
   if (i === S.ch && !opts.force) return;
   const dir = i > S.ch ? 1 : -1;
-  S.ch = i; store.data.chapter = i; store.save();
+  S.ch = i; store.data.chapter = i; store.data.chapterId = DATA.chapters[i].id; store.save();
   if (gsap && !REDUCED && split) {
     await gsap.to(split.chars, { yPercent: -110 * dir, duration: .45, ease: 'power3.in', stagger: .008 });
   }
@@ -548,7 +569,7 @@ function renderEpisodes() {
     li.className = 'ep' + (cur ? ' cur' : '') + (cur && S.playing ? ' playing' : '') + (isDone ? ' done' : '');
     li.tabIndex = 0;
     li.innerHTML = `<span class="n"><span>${pad2(i + 1)}</span><span class="eq on"><i></i><i></i><i></i><i></i></span></span>
-      <b>${ep.title}${LOCAL.has(ep.audio) ? ' <em class="tag">file máy</em>' : ''}</b><span class="d">${dur ? mins(dur) : ''}</span>
+      <b>${ep.title}${LOCAL.has(ep.audio) ? ' <em class="tag">file máy</em>' : MISSING.has(ep.audio) && !LOCAL.has(ep.audio) ? ' <em class="tag off">chưa có audio</em>' : ''}</b><span class="d">${dur ? mins(dur) : ''}</span>
       <small>${ep.description || ''}</small>
       <span class="prog"><i style="transform:scaleX(${isDone ? 1 : dur ? clamp(pos / dur, 0, 1) : 0})"></i></span>`;
     li.onclick = () => { cur ? togglePlay() : playEpisode(S.ch, i); };
@@ -587,6 +608,7 @@ function renderLibrary() {
 
 /* ================================================================ FILE TRÊN MÁY */
 const LOCAL = new Map(); // audio path -> blob URL (chỉ trong phiên này)
+const MISSING = new Set(); // audio không mở được (chưa có file)
 function srcFor(ep) { return LOCAL.get(ep.audio) || ROOT + ep.audio; }
 function attachLocal(files) {
   files = [...files]; if (!files.length) return;
@@ -688,7 +710,7 @@ function upNext() {
   UN.target = target;
   const el = $('#upnext');
   $('#unTitle').textContent = ep.title;
-  $('#unSub').textContent = `${ep.id} · ${newChapter ? 'Sang chương ' + pad2(ch.number) + ' – ' + ch.title : 'Chương ' + pad2(ch.number)} · ${mins(epDur(ep))}`;
+  $('#unSub').textContent = `${ep.id} · ${newChapter ? 'Sang chương ' + pad2(ch.number) + ' – ' + ch.title : 'Chương ' + pad2(ch.number)}${epDur(ep) ? ' · ' + mins(epDur(ep)) : ''}`;
   $('#unAuto').checked = autoNext();
   el.hidden = false;
   if (gsap && !REDUCED) gsap.fromTo(el, { y: 30, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: .6, ease: 'expo.out' });
@@ -789,7 +811,7 @@ function loadTrack(chI, epI, { autoplay = true, from } = {}) {
   const ch = DATA.chapters[chI], ep = ch.episodes[epI];
   const same = S.track && S.track.ch === chI && S.track.ep === epI;
   S.track = { ch: chI, ep: epI, peaks: shapePeaks(PEAKS[ep.audio]?.peaks || []), dur: epDur(ep) };
-  store.data.last = { ch: chI, ep: epI }; store.save();
+  store.data.last = { audio: ep.audio }; store.save();
   if (!same) {
     audio.src = srcFor(ep);
     const start = from != null ? from : (epDone(ep) ? 0 : epPos(ep));
@@ -803,6 +825,7 @@ function loadTrack(chI, epI, { autoplay = true, from } = {}) {
   updateThumb();
   showBar();
   mediaSession(ch, ep);
+  S.userPlay = autoplay;
   if (autoplay) audio.play().catch(() => {});
   renderCta();
   if (S.panel === 'drawer') renderEpisodes();
@@ -821,6 +844,8 @@ function togglePlay() {
   if (upNextOpen()) return playUpNext();
   ensureAudioGraph();
   if (!S.track) { const ch = DATA.chapters[S.ch]; return loadTrack(S.ch, resumeTarget(ch)); }
+  const cur = DATA.chapters[S.track.ch].episodes[S.track.ep];
+  if (MISSING.has(cur.audio) && !LOCAL.has(cur.audio)) return toast(`${cur.id} chưa có audio – tập này sẽ sớm lên sóng.`);
   audio.paused ? audio.play().catch(() => {}) : audio.pause();
 }
 function step(d) {
@@ -1049,6 +1074,16 @@ function wire() {
   $('#mute').onclick = () => { audio.muted = !audio.muted; $('#mute').classList.toggle('muted', audio.muted); };
 
   audio.addEventListener('play', () => setPlaying(true));
+  audio.addEventListener('error', () => {
+    if (!S.track || !audio.getAttribute('src')) return;
+    const ep = DATA.chapters[S.track.ch].episodes[S.track.ep];
+    MISSING.add(ep.audio);
+    setPlaying(false);
+    if (S.userPlay) toast(`${ep.id} chưa có audio – tập này sẽ sớm lên sóng.`);
+    if (S.panel === 'drawer') renderEpisodes();
+    renderCta();
+  });
+  audio.addEventListener('loadedmetadata', () => { if (S.track) MISSING.delete(DATA.chapters[S.track.ch].episodes[S.track.ep].audio); });
   audio.addEventListener('pause', () => { setPlaying(false); savePos(); });
   audio.addEventListener('ended', () => {
     savePos();
@@ -1097,6 +1132,15 @@ function wire() {
 }
 
 /* ================================================================ BOOT */
+function loadConfigJs() {
+  return new Promise((res, rej) => {
+    if (window.PODCAST_CONFIG) return res(window.PODCAST_CONFIG);
+    const sc = document.createElement('script'); sc.src = ROOT + 'config.js';
+    sc.onload = () => window.PODCAST_CONFIG ? res(window.PODCAST_CONFIG) : rej(new Error('config.js trống'));
+    sc.onerror = () => rej(new Error('Không đọc được podcasts.json hay config.js'));
+    document.head.append(sc);
+  });
+}
 let stage = null;
 async function boot() {
   gsap = window.gsap;
@@ -1107,11 +1151,13 @@ async function boot() {
     await new Promise(res => { const sc = document.createElement('script'); sc.src = 'images.js'; sc.onload = sc.onerror = res; document.head.append(sc); });
   }
   const [data, peaks] = await Promise.all([
-    window.HCY_DATA || fetch(ROOT + 'podcasts.json').then(r => r.json()),
+    window.HCY_DATA || fetch(ROOT + 'podcasts.json', { cache: 'no-cache' }).then(r => r.json()).catch(loadConfigJs),
     window.HCY_PEAKS || fetch(ROOT + 'peaks.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
   ]);
   DATA = data; PEAKS = peaks;
-  S.ch = clamp(store.data.chapter || 0, 0, DATA.chapters.length - 1);
+  $('#libCount').textContent = pad2(DATA.chapters.length);
+  const byId = DATA.chapters.findIndex(c => c.id === store.data.chapterId);
+  S.ch = byId >= 0 ? byId : clamp(store.data.chapter || 0, 0, DATA.chapters.length - 1);
   try { if (!THREE) throw new Error('three.js chưa tải'); stage = new Stage($('#stage')); } catch (e) { console.warn('WebGL off', e); document.body.classList.add('no-webgl'); }
   mix = store.data.mix || {};
   buildMixer();
@@ -1121,7 +1167,8 @@ async function boot() {
   renderHero();
   setTheme(store.data.theme === 'auto' ? autoTheme() : store.data.theme, true);
   if (store.data.mixAuto && !store.data.mix) followTheme(); else applyMix();
-  if (store.data.last) loadTrack(store.data.last.ch, store.data.last.ep, { autoplay: false });
+  const lt = lastTrack();
+  if (lt) loadTrack(lt.ch, lt.ep, { autoplay: false });
 
   if (gsap && !REDUCED) {
     gsap.from('#stage', { opacity: 0, scale: 1.06, duration: 2.2, ease: 'power2.out' });

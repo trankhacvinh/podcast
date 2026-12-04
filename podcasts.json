@@ -57,6 +57,23 @@
   },
   "chapters": [
     {
+      "id": "chuong-00",
+      "number": "00",
+      "title": "Bắt đầu từ đây",
+      "cover": "assets/chapter-01.svg",
+      "background": "assets/chapter-01.svg",
+      "episodes": [
+        {
+          "id": "EP00",
+          "title": "Trước khi yêu, có vài điều bạn nên biết",
+          "description": "Tổng hợp 45 EP: giá trị bản thân, tình yêu lành mạnh, cạm bẫy hẹn hò, đồng thuận và quyền bắt đầu lại.",
+          "audio": "audio/chuong-00-ep1.mp3"
+        }
+      ],
+      "description": "Một tập tổng hợp độc lập: những điều quan trọng nhất về tình yêu, quyền tự chủ và cách sống.",
+      "quote": "Bạn có thể yêu sâu sắc mà vẫn là chính mình."
+    },
+    {
       "id": "chuong-01",
       "number": 1,
       "title": "Hiểu chính mình",
@@ -301,6 +318,129 @@
       ],
       "description": "Học cách buông bỏ, phục hồi và bước tiếp với một trái tim trưởng thành hơn.",
       "quote": "Hãy yêu hết lòng, và tiếp tục sống cuộc đời mình."
+    },
+    {
+      "id": "chuong-07",
+      "number": 7,
+      "title": "Cạm bẫy trong tình yêu",
+      "cover": "assets/chapter-04.svg",
+      "background": "assets/chapter-04.svg",
+      "episodes": [
+        {
+          "id": "EP31",
+          "title": "Khi tình yêu trở thành một cuộc chinh phục",
+          "description": "Phân biệt tâm lý chinh phục, nhu cầu được công nhận và mong muốn đồng hành thực sự.",
+          "audio": "audio/chuong-07-ep1.mp3"
+        },
+        {
+          "id": "EP32",
+          "title": "Khi sự ngọt ngào trở thành cái bẫy",
+          "description": "Nhận diện love bombing, lời hứa tương lai thiếu nhất quán và áp lực tiến triển quá nhanh.",
+          "audio": "audio/chuong-07-ep2.mp3"
+        },
+        {
+          "id": "EP33",
+          "title": "Vì sao càng bị lạnh nhạt, chúng ta càng muốn được yêu?",
+          "description": "Hiểu sự quan tâm thất thường, cảm giác chờ đợi và vì sao khó dứt bỏ một mối quan hệ mập mờ.",
+          "audio": "audio/chuong-07-ep3.mp3"
+        },
+        {
+          "id": "EP34",
+          "title": "Bạn đang được yêu hay đang bị lợi dụng?",
+          "description": "Nhận diện sự lợi dụng tình dục, tiền bạc, công sức, quyền lực và lừa đảo tình cảm.",
+          "audio": "audio/chuong-07-ep4.mp3"
+        },
+        {
+          "id": "EP35",
+          "title": "Yêu tỉnh táo mà không trở thành người đa nghi",
+          "description": "Hẹn hò an toàn, giữ sự độc lập, xác minh thông tin và xây dựng lòng tin không cần đa nghi.",
+          "audio": "audio/chuong-07-ep5.mp3"
+        }
+      ],
+      "description": "Nhận diện tâm lý chinh phục, lời hứa thiếu nhất quán, sự lợi dụng và cách hẹn hò tỉnh táo.",
+      "quote": "Để thời gian và hành động giúp mình hiểu một người."
+    },
+    {
+      "id": "chuong-08",
+      "number": 8,
+      "title": "Tình dục, tình yêu và những áp lực vô hình",
+      "cover": "assets/chapter-05.svg",
+      "background": "assets/chapter-05.svg",
+      "episodes": [
+        {
+          "id": "EP36",
+          "title": "Anh yêu em hay anh chỉ muốn có được em?",
+          "description": "Phân biệt ham muốn và tình yêu; quan sát sự quan tâm trước và sau khi thân mật.",
+          "audio": "audio/chuong-08-ep1.mp3"
+        },
+        {
+          "id": "EP37",
+          "title": "Nếu yêu anh, tại sao em lại từ chối?",
+          "description": "Khi người yêu thất vọng vì bị từ chối: quyền tự quyết, áp lực tình dục và cảm giác mắc nợ.",
+          "audio": "audio/chuong-08-ep2.mp3"
+        },
+        {
+          "id": "EP38",
+          "title": "Khi em đồng ý nhưng trong lòng lại không muốn",
+          "description": "Hiểu sự đồng ý miễn cưỡng, nỗi sợ làm người khác buồn, phản ứng đông cứng và cách tìm hỗ trợ.",
+          "audio": "audio/chuong-08-ep3.mp3"
+        },
+        {
+          "id": "EP39",
+          "title": "Cơ thể của em, tương lai của em",
+          "description": "Sức khỏe tình dục, tránh thai, quyền tự chủ sinh sản, quyền riêng tư và hỗ trợ y tế.",
+          "audio": "audio/chuong-08-ep4.mp3"
+        },
+        {
+          "id": "EP40",
+          "title": "Đã trao đi sự thân mật, em có còn quyền rời đi?",
+          "description": "Quyền rời đi, vượt qua định kiến về quá khứ tình dục và bắt đầu lại không xấu hổ.",
+          "audio": "audio/chuong-08-ep5.mp3"
+        }
+      ],
+      "description": "Ưu tiên trải nghiệm nữ giới: ham muốn, đồng thuận, áp lực tình dục, sức khỏe và quyền bắt đầu lại.",
+      "quote": "Sự thân mật đẹp khi cả hai được tự do lựa chọn."
+    },
+    {
+      "id": "chuong-09",
+      "number": 9,
+      "title": "Tình yêu trong xã hội hiện đại",
+      "cover": "assets/chapter-06.svg",
+      "background": "assets/chapter-06.svg",
+      "episodes": [
+        {
+          "id": "EP41",
+          "title": "Friendzone, situationship và những mối quan hệ không tên",
+          "description": "Hiểu friendzone, situationship, sự mập mờ và cách nói rõ mong muốn về cam kết.",
+          "audio": "audio/chuong-09-ep1.mp3"
+        },
+        {
+          "id": "EP42",
+          "title": "Tại sao có người luôn muốn có nhiều phương án tình cảm?",
+          "description": "Phương án tình cảm dự phòng, sự cạnh tranh và thỏa thuận về tính độc quyền.",
+          "audio": "audio/chuong-09-ep2.mp3"
+        },
+        {
+          "id": "EP43",
+          "title": "Sự hấp dẫn của trai hư, gái hư và những người khó nắm bắt",
+          "description": "Vì sao sự tự tin, cá tính và khó nắm bắt hấp dẫn; phân biệt sức hút với sự an toàn.",
+          "audio": "audio/chuong-09-ep3.mp3"
+        },
+        {
+          "id": "EP44",
+          "title": "Nhan sắc, tiền bạc, địa vị và thị trường hẹn hò",
+          "description": "Nhan sắc, tiền bạc, địa vị, áp lực tuổi tác và sự khác biệt giữa hấp dẫn với phẩm giá.",
+          "audio": "audio/chuong-09-ep4.mp3"
+        },
+        {
+          "id": "EP45",
+          "title": "Là đàn ông, là phụ nữ, hay trước hết là một con người?",
+          "description": "Định kiến giới, tình yêu tích cực và cách người thân lắng nghe mà không kiểm soát.",
+          "audio": "audio/chuong-09-ep5.mp3"
+        }
+      ],
+      "description": "Hiểu những mối quan hệ không tên, lựa chọn hẹn hò, sức hấp dẫn và định kiến giới.",
+      "quote": "Mỗi người đều xứng đáng được lắng nghe và tôn trọng."
     }
   ]
 }

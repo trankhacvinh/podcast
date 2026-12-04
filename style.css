@@ -380,3 +380,4 @@ body.no-webgl #stage { background: center / cover no-repeat var(--fallback-img);
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .grain { animation: none; }
 }
+.ep .tag.off { color: var(--muted, currentColor); border-color: currentColor; opacity: .7; }
