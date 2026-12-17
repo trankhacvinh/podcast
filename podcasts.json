@@ -19,7 +19,7 @@
     "demoAudio": "audio/demo-ambient.mp3",
     "ambient": {
       "default": "off",
-      "volume": 0.14,
+      "volume": 0.07,
       "followTheme": {
         "morning": "forest",
         "noon": "music",
