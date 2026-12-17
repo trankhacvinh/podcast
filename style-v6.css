@@ -1,0 +1,105 @@
+/* V6 – "Căn phòng": nạp sau style.css. Căn phòng 3D (room.js) phủ cả màn hình,
+   chữ ở góc trái dưới (máy tính) hoặc nửa dưới (điện thoại), thanh phát nổi. */
+
+:root {
+  --serif: "Newsreader", "Times New Roman", serif;
+  --edge: clamp(20px, 4.5vw, 72px);
+  --dock: 14px;
+}
+
+body.v6 { background: #151a2e; }
+.v6 #room { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; image-rendering: pixelated; touch-action: manipulation; }
+/* cảnh ngoài cửa sổ: main.js vẽ ở đây, room.js đọc làm texture – không hiện trực tiếp */
+.v6 #stage { position: fixed; left: -10000px; top: 0; width: 960px; height: 540px; pointer-events: none; }
+.v6 .room-scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--base) 92%, transparent) 0%, color-mix(in srgb, var(--base) 78%, transparent) 26%, color-mix(in srgb, var(--base) 30%, transparent) 40%, transparent 52%),
+    linear-gradient(0deg, color-mix(in srgb, var(--base) 60%, transparent), transparent 22%); }
+.v6 .grain { opacity: .06; }
+
+/* không có WebGL cho căn phòng: quay về cảnh phẳng toàn màn hình như V5 */
+.v6.no-room #room { display: none; }
+.v6.no-room #stage { left: 0; inset: 0; width: 100%; height: 100%; }
+
+/* ===== Đầu trang ===== */
+.v6 .top { padding: 24px var(--edge); }
+.v6 .brand-a, .v6 .brand-b { font-size: 22px; }
+.v6 .brand-b { font-weight: 400; }
+.v6 .chip { background: color-mix(in srgb, var(--surface) 82%, transparent); }
+.v6 .dial-label { background: color-mix(in srgb, var(--surface) 80%, transparent); }
+
+/* ===== Gợi ý và nhãn khi trỏ vào đồ vật ===== */
+.room-hint { position: fixed; z-index: 4; right: var(--edge); bottom: calc(var(--bar-h) + var(--dock) + 22px); margin: 0; max-width: 300px; text-align: right;
+  font-size: 11.5px; line-height: 1.6; color: var(--ink); padding: 8px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity .8s; }
+.room-hint.gone { opacity: 0; pointer-events: none; }
+.room-tip { position: fixed; z-index: 50; left: 0; top: 0; padding: 6px 11px; border-radius: 20px; pointer-events: none; white-space: nowrap;
+  font-size: 12.5px; font-weight: 500; background: var(--ink); color: var(--base); opacity: 0; transition: opacity .15s; box-shadow: 0 10px 24px -10px rgb(0 0 0 / .5); }
+.room-tip.on { opacity: 1; }
+
+/* ===== Chữ ===== */
+.v6 .hero { left: var(--edge); bottom: calc(var(--bar-h) + var(--dock) + clamp(28px, 5vh, 56px)); width: min(520px, 44vw); }
+.v6 .bignum { display: none; }
+.v6 .kicker { margin-bottom: 18px; }
+.v6 .kicker #kicker { padding: 5px 10px; border-radius: 30px; border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--base) 40%, transparent); }
+.v6 .kicker #season { font-size: 16px; }
+.v6 .title { font-weight: 400; font-variation-settings: "opsz" 72; font-size: clamp(42px, 4.8vw, 80px); line-height: 1.02; letter-spacing: -.026em; margin-bottom: 16px; }
+.v6 .title .w { padding-bottom: .16em; margin-bottom: -.16em; } /* giữ dấu dưới (ạ, ẹ) khỏi bị cắt */
+.v6 .desc { font-size: 16px; max-width: 440px; margin-bottom: 14px; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.v6 .hero .quote { position: static; white-space: normal; text-align: left; max-width: 420px; margin: 0 0 28px; padding-left: 14px; border-left: 2px solid var(--accent);
+  font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 17px; line-height: 1.45; color: var(--ink); text-shadow: none; }
+.v6 .hero .quote:empty { display: none; }
+.v6 .play-cta { padding: 8px 26px 8px 8px; }
+.v6 .play-cta .pp { width: 50px; height: 50px; }
+.v6 .cta-text b { font-size: 15.5px; }
+
+/* dãy số chương (song song với kệ sách, dùng được bằng bàn phím) */
+.v6 .stepper { margin-top: 30px; gap: 8px; }
+.v6 .round { background: color-mix(in srgb, var(--base) 40%, transparent); }
+.v6 .ticks { gap: 2px; flex-wrap: wrap; }
+.v6 .ticks button { width: auto; height: 34px; padding: 0 7px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); border-radius: 8px; transition: color .2s, background .2s; }
+.v6 .ticks button::before { content: attr(data-n); position: static; height: auto; background: none; transform: none; }
+.v6 .ticks button::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transition: transform .35s var(--ease); }
+.v6 .ticks button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.v6 .ticks button:hover::before, .v6 .ticks button.cur::before { background: none; transform: none; }
+.v6 .ticks button.cur { color: var(--ink); }
+.v6 .ticks button.cur::after { transform: none; }
+
+/* ===== Thanh phát nổi ===== */
+.v6 .bar { left: var(--dock); right: var(--dock); bottom: var(--dock); height: var(--bar-h); padding-bottom: 0; border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: 0 24px 60px -24px rgb(0 0 0 / .55); transform: translateY(calc(100% + 40px)); }
+.v6 .bar.shown { transform: none; }
+.v6 .upnext, .v6 .toast { bottom: calc(var(--bar-h) + var(--dock) + 16px); }
+.v6 .drawer, .v6 .library { bottom: calc(var(--bar-h) + var(--dock) + 12px); }
+.v6 .lib-head h2, .v6 .drawer-head h2, .v6 .now-title { font-weight: 400; }
+
+@media (max-width: 1100px) and (min-width: 861px) {
+  .v6 .hero { width: min(460px, 46vw); }
+  .v6 .title { font-size: clamp(40px, 5vw, 56px); }
+  .room-hint { display: none; }
+}
+
+/* ===== Điện thoại: căn phòng ở nửa trên, chữ ở nửa dưới ===== */
+@media (max-width: 860px) {
+  :root { --dock: 8px; }
+  .v6 .room-scrim { background: linear-gradient(0deg, var(--base) 0%, color-mix(in srgb, var(--base) 92%, transparent) 40%, color-mix(in srgb, var(--base) 30%, transparent) 58%, transparent 70%); }
+  .v6 .top { padding: 16px 20px; }
+  .v6 .brand-a, .v6 .brand-b { font-size: 16px; }
+  .room-hint { display: none; }
+  .v6 .hero { left: 20px; right: 20px; width: auto; bottom: calc(var(--bar-h) + var(--dock) + 14px); }
+  .v6 .kicker { margin-bottom: 10px; }
+  .v6 .title { font-size: clamp(34px, 9.5vw, 48px); margin-bottom: 10px; }
+  .v6 .desc { font-size: 14.5px; margin-bottom: 10px; }
+  .v6 .hero .quote { font-size: 15px; margin-bottom: 18px; }
+  .v6 .stepper { margin-top: 16px; flex-wrap: nowrap; }
+  .v6 .ticks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+  .v6 .ticks::-webkit-scrollbar { display: none; }
+  .v6 .ticks button { flex: none; height: 44px; padding: 0 9px; }
+  .v6 .round { flex: none; width: 44px; height: 44px; }
+  .v6 .bar { border-radius: 18px; }
+  .v6 .library, .v6 .drawer { bottom: calc(var(--bar-h) + var(--dock) + 4px); }
+  .v6 .library { top: 8px; left: 8px; right: 8px; }
+  .room-tip { display: none; }
+}
+/* điện thoại thấp: bỏ câu trích để nút nghe không bị đẩy xuống */
+@media (max-width: 860px) and (max-height: 760px) { .v6 .hero .quote { display: none; } }

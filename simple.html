@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Học cách yêu – Học cách sống</title>
+<script>/* đặt theme trước khi vẽ để không chớp màu */try{var t=(JSON.parse(localStorage.getItem('hcy-v5'))||{}).theme,h=new Date().getHours();if(!t||t==='auto')t=h>=22||h<5?'night':h>=17?'evening':h>=11?'noon':'morning';document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=8537a8af">
+<link rel="stylesheet" href="style.css?v=197eb6a5">
+<script src="vendor/three.min.js?v=766f937d" defer></script>
+<script src="vendor/gsap.min.js?v=fa1aeabc" defer></script>
+<script src="vendor/SplitText.min.js?v=f59793f6" defer></script>
+<script src="data.js?v=a5edde7e" defer></script>
+<script src="main.js?v=0aee77ad" defer></script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Học cách yêu – Học cách sống">
+    <span class="brand-a">học cách yêu</span><span class="brand-b">học cách sống.</span>
+  </a>
+
+  <div class="top-right">
+    <div class="dial" id="dial" role="radiogroup" aria-label="Không khí theo thời gian">
+      <svg class="dial-arc" viewBox="0 0 140 64" aria-hidden="true">
+        <path d="M10 58 A60 60 0 0 1 130 58" />
+        <g id="dialTicks"></g>
+      </svg>
+      <span class="dial-orb" id="dialOrb" aria-hidden="true"><i></i></span>
+      <div class="dial-stops" id="dialStops"></div>
+      <div class="dial-label"><span id="dialName">Đêm</span> <span class="mono" id="clock">--:--</span></div>
+    </div>
+
+    <button class="chip" id="mixerBtn" aria-expanded="false" aria-controls="mixer">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>Không gian</span>
+    </button>
+    <a class="chip ui-switch" href="index.html" onclick="try{localStorage.setItem('hcy-ui','room')}catch(e){}" title="Chuyển sang phòng radio 3D">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8.5H4z"/><path d="M10 19.5v-5h4v5"/></svg><span>Phòng 3D</span>
+    </a>
+    <button class="chip ghost" id="libraryBtn" aria-expanded="false" aria-controls="library">
+      <span class="mono" id="libCount">06</span><span>chương</span>
+    </button>
+  </div>
+
+  <section class="mixer" id="mixer" aria-label="Âm thanh nền" hidden>
+    <div class="mixer-head">
+      <div><b>Không gian âm thanh</b><small id="mixerMode">Trộn nhiều lớp – cửa sổ sẽ đổi theo những gì bạn nghe.</small></div>
+      <div class="mixer-actions">
+        <button class="chip-s" id="mixerMute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg><span>Tắt hết</span></button>
+        <button class="chip-s" id="mixerReset" title="Về mặc định: âm thanh nền đổi theo thời gian trong ngày"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span>Đặt lại</span></button>
+      </div>
+    </div>
+    <div class="channels" id="channels"></div>
+  </section>
+</header>
+
+<main class="hero" id="hero">
+  <div class="bignum mono" id="bignum" aria-hidden="true">01</div>
+  <p class="kicker"><span class="mono" id="kicker">CHƯƠNG 01</span><span class="sep"></span><span id="season">Season 01</span></p>
+  <h1 class="title" id="title">Hiểu chính mình</h1>
+  <p class="desc" id="desc"></p>
+  <div class="cta">
+    <button class="play-cta" id="cta">
+      <span class="pp" aria-hidden="true"><i></i><i></i></span>
+      <span class="cta-text"><b id="ctaMain">Bắt đầu nghe</b><small id="ctaSub">EP01</small></span>
+    </button>
+    <button class="text-btn under" id="epsBtn" aria-expanded="false" aria-controls="drawer"><span id="epsCount">5 tập</span> trong chương</button>
+  </div>
+  <nav class="stepper" aria-label="Chuyển chương">
+    <button class="round" id="chPrev" aria-label="Chương trước"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="ticks" id="chTicks"></div>
+    <button class="round" id="chNext" aria-label="Chương sau"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </nav>
+</main>
+
+<p class="quote" id="quote" aria-hidden="true"></p>
+
+<!-- Thanh phát -->
+<footer class="bar" id="bar" aria-label="Trình phát">
+  <button class="bar-now" id="nowBtn" aria-label="Mở màn hình Đang nghe" aria-expanded="false" aria-controls="now">
+    <span class="thumb" id="thumb"></span>
+    <span class="now-txt"><b id="nowTitle">—</b><small id="nowSub">—</small></span>
+  </button>
+  <div class="bar-ctrl">
+    <button class="icon" id="back" aria-label="Lùi 15 giây"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><em>15</em></button>
+    <button class="play" id="play" aria-label="Phát"><span class="pp"><i></i><i></i></span></button>
+    <button class="icon" id="fwd" aria-label="Tới 30 giây"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg><em>30</em></button>
+  </div>
+  <div class="wave-wrap">
+    <span class="mono t" id="tCur">0:00</span>
+    <canvas id="wave" role="slider" tabindex="0" aria-label="Tiến trình nghe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+    <span class="mono t" id="tDur">0:00</span>
+    <span class="hover-tip mono" id="tip">0:00</span>
+  </div>
+  <div class="bar-tools">
+    <button class="icon" id="markBtn" aria-label="Đánh dấu khoảnh khắc này (B)" title="Đánh dấu khoảnh khắc này (B)"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>
+    <button class="pill mono" id="speed" aria-label="Tốc độ đọc">1×</button>
+    <button class="icon" id="sleep" aria-label="Hẹn giờ dừng"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><em id="sleepTxt"></em></button>
+    <div class="vol">
+      <button class="icon" id="mute" aria-label="Tắt tiếng"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+      <input type="range" id="volume" min="0" max="1" step="0.01" value="0.9" aria-label="Âm lượng">
+    </div>
+    <button class="icon" id="queueBtn" aria-label="Danh sách phát"><svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M18 14v6l3-2"/></svg></button>
+  </div>
+</footer>
+
+<!-- Ngăn danh sách tập -->
+<aside class="drawer" id="drawer" aria-label="Danh sách tập" hidden>
+  <div class="drawer-head">
+    <div><span class="mono kicker-s" id="drKicker">CHƯƠNG 01</span><h2 id="drTitle">Hiểu chính mình</h2></div>
+    <button class="round" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <ol class="eps" id="eps"></ol>
+  <div class="drawer-foot">
+    <div class="foot-actions">
+      <button class="text-btn" id="fromStart">Nghe từ đầu chương</button>
+      <button class="text-btn muted" id="pickLocal" title="Chọn 1 file cho tập đang chọn, hoặc nhiều file đặt tên theo EP (vd. EP03.mp3)">Dùng file trên máy</button>
+      <input type="file" id="localFiles" accept="audio/*" multiple hidden>
+    </div>
+    <span class="mono" id="chProgress">0/5</span>
+  </div>
+</aside>
+
+<!-- Thư viện chương -->
+<section class="library" id="library" aria-label="Thư viện chương" hidden>
+  <div class="lib-head">
+    <div><span class="mono kicker-s">SEASON 01 · HÀNH TRÌNH TRƯỞNG THÀNH</span><h2 id="libTitle">Sáu ô cửa sổ</h2></div>
+    <button class="round" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="recent" id="recentWrap">
+    <div class="recent-head"><span class="mono kicker-s">NGHE GẦN ĐÂY</span><button class="text-btn muted" id="clearHist">Xoá lịch sử</button></div>
+    <div class="recent-list" id="recent"></div>
+  </div>
+  <div class="lib-grid" id="libGrid"></div>
+</section>
+
+<!-- Màn hình Đang nghe -->
+<section class="now" id="now" aria-label="Đang nghe" hidden>
+  <button class="round now-close" data-close aria-label="Thu nhỏ"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="now-grid">
+    <div class="now-art" id="nowArt"><span class="now-art-img" id="nowArtImg"></span><span class="now-art-glow" aria-hidden="true"></span></div>
+    <div class="now-info">
+      <span class="mono kicker-s" id="nvKicker">ĐANG NGHE</span>
+      <h2 class="now-title" id="nvTitle"></h2>
+      <p class="now-desc" id="nvDesc"></p>
+      <div class="marks">
+        <div class="marks-head"><b>Khoảnh khắc đã lưu</b><button class="text-btn under" id="markAdd">Đánh dấu tại <span class="mono" id="markAt">0:00</span></button></div>
+        <form class="mark-form" id="markForm" hidden><input id="markNote" maxlength="90" autocomplete="off" aria-label="Ghi chú cho khoảnh khắc" placeholder="Câu này chạm vào mình vì…"><button class="pill" type="submit">Lưu</button></form>
+        <ol class="mark-list" id="markList"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="now-bottom">
+    <div class="wave-wrap big">
+      <span class="mono t" id="nvCur">0:00</span>
+      <canvas id="bigWave" role="slider" tabindex="0" aria-label="Tiến trình nghe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+      <span class="mono t" id="nvDur">0:00</span>
+      <span class="hover-tip mono" id="bigTip">0:00</span>
+    </div>
+    <div class="now-ctrl">
+      <button class="icon" id="nvPrev" aria-label="Tập trước"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L8 12l11 7z"/></svg></button>
+      <button class="icon" id="nvBack" aria-label="Lùi 15 giây"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><em>15</em></button>
+      <button class="play big" id="nvPlay" aria-label="Phát"><span class="pp"><i></i><i></i></span></button>
+      <button class="icon" id="nvFwd" aria-label="Tới 30 giây"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg><em>30</em></button>
+      <button class="icon" id="nvNext" aria-label="Tập sau"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l11 7-11 7z"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- Tập tiếp theo -->
+<div class="upnext" id="upnext" role="alertdialog" aria-labelledby="unTitle" aria-describedby="unSub" hidden>
+  <button class="un-ring" id="unNow" aria-label="Nghe ngay">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="trk" cx="24" cy="24" r="21"/><circle class="lvl" id="unRing" cx="24" cy="24" r="21"/></svg>
+    <span class="mono" id="unCount">5</span>
+    <span class="pp" aria-hidden="true"><i></i><i></i></span>
+  </button>
+  <div class="un-txt">
+    <small class="mono" id="unKicker">TẬP TIẾP THEO</small>
+    <b id="unTitle"></b>
+    <small id="unSub"></small>
+  </div>
+  <div class="un-act">
+    <button class="pill" id="unPlay">Nghe ngay</button>
+    <button class="text-btn muted" id="unStop">Dừng ở đây</button>
+  </div>
+  <label class="un-auto"><input type="checkbox" id="unAuto"> <span>Tự chuyển sang tập kế tiếp</span></label>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="veil" id="veil" hidden></div>
+<audio id="audio" preload="metadata"></audio>
+</body>
+</html>

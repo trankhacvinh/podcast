@@ -346,7 +346,9 @@ body.no-webgl #stage { background: center / cover no-repeat var(--fallback-img);
   .chip span:not(.eq):not(.mono) { display: none; }
   .chip { width: 40px; padding: 0; justify-content: center; }
   .chip.ghost { width: auto; padding: 0 12px; }
-  .chip.ghost span:last-child { display: inline; }
+  .chip.ghost span:last-child { display: none; } /* chỉ còn số chương, header vừa 390px */
+  .ticks { flex: 1; min-width: 0; gap: 4px; }
+  .ticks button { width: auto; flex: 1; }
   .hero { left: 20px; right: 20px; width: auto; }
   .desc { font-size: 14px; margin-bottom: 22px; }
   .stepper { margin-top: 26px; }
@@ -381,3 +383,7 @@ body.no-webgl #stage { background: center / cover no-repeat var(--fallback-img);
   .grain { animation: none; }
 }
 .ep .tag.off { color: var(--muted, currentColor); border-color: currentColor; opacity: .7; }
+
+/* nút chuyển giữa phòng 3D (index.html) và bản đơn giản (simple.html) */
+.ui-switch { color: inherit; text-decoration: none; }
+.ui-switch svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }

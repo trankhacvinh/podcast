@@ -66,7 +66,7 @@
         {
           "id": "EP00",
           "title": "Trước khi yêu, có vài điều bạn nên biết",
-          "description": "Tổng hợp 45 EP: giá trị bản thân, tình yêu lành mạnh, cạm bẫy hẹn hò, đồng thuận và quyền bắt đầu lại.",
+          "description": "Giới thiệu cả 12 chương: giá trị bản thân, tình yêu lành mạnh, cạm bẫy hẹn hò, sống cùng nhau và một cuộc đời có ý nghĩa.",
           "audio": "audio/chuong-00-ep1.mp3"
         }
       ],
@@ -441,6 +441,141 @@
       ],
       "description": "Hiểu những mối quan hệ không tên, lựa chọn hẹn hò, sức hấp dẫn và định kiến giới.",
       "quote": "Mỗi người đều xứng đáng được lắng nghe và tôn trọng."
+    },
+    {
+      "id": "chuong-10",
+      "number": 10,
+      "title": "Nghệ thuật vun đắp tình yêu",
+      "cover": "assets/chapter-01.svg",
+      "background": "assets/chapter-01.svg",
+      "description": "Tình yêu lâu dài được vun bằng cách nói, cách nghe và những điều nhỏ lặp lại mỗi ngày.",
+      "quote": "Tình yêu là điều ta làm mỗi ngày.",
+      "episodes": [
+        {
+          "id": "EP46",
+          "title": "Tình yêu thay đổi như thế nào theo thời gian?",
+          "description": "Từ mới lạ, nồng nhiệt đến đồng hành: tình yêu đổi khác và cách khám phá lại nhau.",
+          "audio": "audio/chuong-10-ep1.mp3"
+        },
+        {
+          "id": "EP47",
+          "title": "Học cách bắt đầu một tình yêu",
+          "description": "Chủ động, biết từ chối, hẹn hò an toàn và giữ kỳ vọng vừa phải khi bắt đầu.",
+          "audio": "audio/chuong-10-ep2.mp3"
+        },
+        {
+          "id": "EP48",
+          "title": "Nói sao để người mình yêu hiểu, nghe sao để người mình yêu muốn nói",
+          "description": "Lắng nghe, đồng cảm và nói ra nhu cầu của mình mà không biến thành trách móc.",
+          "audio": "audio/chuong-10-ep3.mp3"
+        },
+        {
+          "id": "EP49",
+          "title": "Hạnh phúc được xây dựng từ những điều nhỏ bé",
+          "description": "Chia sẻ niềm vui, biết ơn, thói quen chung và những lãng mạn nhỏ mỗi ngày.",
+          "audio": "audio/chuong-10-ep4.mp3"
+        },
+        {
+          "id": "EP50",
+          "title": "Tình dục, sự thân mật và kết nối trong tình yêu lâu dài",
+          "description": "Ham muốn khác nhau, sự thân mật, sức khỏe và đồng thuận trong một mối quan hệ dài lâu.",
+          "audio": "audio/chuong-10-ep5.mp3"
+        },
+        {
+          "id": "EP51",
+          "title": "Khi hai người vẫn yêu nhưng đang dần xa nhau",
+          "description": "Khi khoảng cách lớn dần: nhận ra, kết nối lại và chia lại gánh nặng cho công bằng.",
+          "audio": "audio/chuong-10-ep6.mp3"
+        }
+      ]
+    },
+    {
+      "id": "chuong-11",
+      "number": 11,
+      "title": "Học cách sống cùng nhau",
+      "cover": "assets/chapter-02.svg",
+      "background": "assets/chapter-02.svg",
+      "description": "Hôn nhân, tiền bạc, gia đình hai bên, con cái và những ngày cuộc đời không như mong muốn.",
+      "quote": "Sống cùng nhau là học lại nhau mỗi ngày.",
+      "episodes": [
+        {
+          "id": "EP52",
+          "title": "Hôn nhân bắt đầu khi đám cưới kết thúc",
+          "description": "Tổ chức đời sống chung, những việc nhìn thấy và không nhìn thấy, và thời gian cho riêng mình.",
+          "audio": "audio/chuong-11-ep1.mp3"
+        },
+        {
+          "id": "EP53",
+          "title": "Khi tình yêu đối diện với cơm áo gạo tiền",
+          "description": "Hợp tác tài chính, ngân sách chung và giữ quyền tự chủ của mỗi người.",
+          "audio": "audio/chuong-11-ep2.mp3"
+        },
+        {
+          "id": "EP54",
+          "title": "Gia đình hai bên và nghệ thuật giữ gìn hạnh phúc",
+          "description": "Gia đình hai bên, ranh giới giữa các thế hệ, báo hiếu và chuyện sống chung.",
+          "audio": "audio/chuong-11-ep3.mp3"
+        },
+        {
+          "id": "EP55",
+          "title": "Khi tình yêu có thêm một đứa trẻ",
+          "description": "Quyết định có con, gánh nặng chăm sóc, sức khỏe sau sinh và cách cùng nuôi dạy.",
+          "audio": "audio/chuong-11-ep4.mp3"
+        },
+        {
+          "id": "EP56",
+          "title": "Khi cuộc đời không diễn ra như hai người từng mong muốn",
+          "description": "Khi nghịch cảnh đến: nâng đỡ nhau, biết giới hạn của việc chăm sóc và giữ an toàn.",
+          "audio": "audio/chuong-11-ep5.mp3"
+        },
+        {
+          "id": "EP57",
+          "title": "Khi hai người yêu nhau nhưng phải sống xa nhau",
+          "description": "Yêu xa: cách liên lạc, quyền riêng tư, ngày đoàn tụ và những thay đổi trên đường.",
+          "audio": "audio/chuong-11-ep6.mp3"
+        }
+      ]
+    },
+    {
+      "id": "chuong-12",
+      "number": 12,
+      "title": "Học cách sống một cuộc đời có ý nghĩa",
+      "cover": "assets/chapter-03.svg",
+      "background": "assets/chapter-03.svg",
+      "description": "Hạnh phúc không chỉ đến từ tình yêu đôi lứa: tình thân, tình bạn, ước mơ và sự chấp nhận.",
+      "quote": "Một cuộc đời đáng sống bắt đầu từ chính mình.",
+      "episodes": [
+        {
+          "id": "EP58",
+          "title": "Không phải mọi hạnh phúc đều bắt đầu từ tình yêu đôi lứa",
+          "description": "Xây một cuộc sống độc thân đầy đủ, có kết nối và có quyền tự chủ.",
+          "audio": "audio/chuong-12-ep1.mp3"
+        },
+        {
+          "id": "EP59",
+          "title": "Cha mẹ, gia đình, bạn bè và những tình yêu không hoàn hảo",
+          "description": "Tình thân, tình bạn, những kỳ vọng, giới hạn và sự tha thứ.",
+          "audio": "audio/chuong-12-ep2.mp3"
+        },
+        {
+          "id": "EP60",
+          "title": "Ước mơ, sự nghiệp và một cuộc đời của riêng mình",
+          "description": "Bản sắc, giá trị, sự nghiệp, thất bại và những lựa chọn thực tế.",
+          "audio": "audio/chuong-12-ep3.mp3"
+        },
+        {
+          "id": "EP61",
+          "title": "Học cách đối diện với những điều không thể thay đổi",
+          "description": "Chấp nhận, tiếc nuối, mất mát và biết điều gì nằm trong tầm tay mình.",
+          "audio": "audio/chuong-12-ep4.mp3"
+        },
+        {
+          "id": "EP62",
+          "title": "Một cuộc đời đáng sống là cuộc đời như thế nào?",
+          "description": "Khép lại hành trình: tình yêu, đời sống và điều làm một cuộc đời đáng sống.",
+          "audio": "audio/chuong-12-ep5.mp3"
+        }
+      ]
     }
   ]
 }

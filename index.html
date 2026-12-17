@@ -1,22 +1,43 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="night">
 <head>
+<script>/* đã chọn bản đơn giản thì mở thẳng bản đó */try{if(localStorage.getItem('hcy-ui')==='simple')location.replace('simple.html'+location.search+location.hash)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Học cách yêu – Học cách sống</title>
-<script>/* đặt theme trước khi vẽ để không chớp màu */try{var t=(JSON.parse(localStorage.getItem('hcy-v5'))||{}).theme,h=new Date().getHours();if(!t||t==='auto')t=h>=22||h<5?'night':h>=17?'evening':h>=11?'noon':'morning';document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="vendor/fonts/fonts.css?v=cfb0d668">
-<link rel="stylesheet" href="style.css?v=eb12589a">
+<meta name="description" content="Podcast 10 chương về tình yêu và trưởng thành, nghe trong một căn phòng nhỏ có radio, lò sưởi và một con mèo.">
+<script>/* đặt theme trước khi vẽ để không chớp màu */try{var t=(JSON.parse(localStorage.getItem('hcy-v5'))||{}).theme,h=new Date().getHours();var q=new URLSearchParams(location.search).get('theme');if(q)t=q;if(!t||t==='auto')t=h>=22||h<5?'night':h>=17?'evening':h>=11?'noon':'morning';document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=8537a8af">
+<link rel="stylesheet" href="style.css?v=197eb6a5">
+<link rel="stylesheet" href="style-v7.css?v=fad9100b">
 <script src="vendor/three.min.js?v=766f937d" defer></script>
 <script src="vendor/gsap.min.js?v=fa1aeabc" defer></script>
 <script src="vendor/SplitText.min.js?v=f59793f6" defer></script>
-<script src="data.js?v=833e39e8" defer></script>
-<script src="main.js?v=7afa7423" defer></script>
+<script src="data.js?v=a5edde7e" defer></script>
+<script src="main.js?v=0aee77ad" defer></script>
+<script src="room7.js?v=9abc7a88" defer></script>
 </head>
-<body>
-<canvas id="stage" aria-hidden="true"></canvas>
-<div class="scrim" aria-hidden="true"></div>
+<body class="v7">
+<!-- V7 "Phòng radio" (room7.js). Cảnh ngoài cửa sổ do main.js vẽ vào #stage, room7.js dùng làm texture. -->
+<canvas id="room" aria-hidden="true"></canvas>
+<canvas id="stage" data-keep="1" aria-hidden="true"></canvas>
+<div class="room-scrim" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<p class="room-hint mono" id="roomHint" aria-hidden="true">Kéo để nhìn quanh · Rút sách trên kệ để đổi chương · Bấm radio để nghe · Vuốt mèo · Phím V: chế độ thư giãn</p>
+<p class="cat-bubble" id="catBubble" aria-live="polite"></p>
+<!-- Tiêu đề 3D khi bắt đầu phát -->
+<div class="holo" id="holo" aria-hidden="true"><div class="holo-card"><p class="holo-k mono"></p><h2 class="holo-t"></h2><p class="holo-s"></p><i class="holo-scan"></i></div></div>
+<!-- Chế độ thư giãn -->
+<div class="vm-fade" id="vmFade" aria-hidden="true"></div>
+<div class="vm" id="vm" role="region" aria-label="Chế độ thư giãn">
+  <div class="vm-info"><span class="mono" id="vmTime">--</span><b id="vmNow"></b></div>
+  <div class="vm-actions">
+    <button class="chip" id="vmNext"><span>Cảnh khác</span></button>
+    <button class="chip" id="vmCycle" aria-pressed="true"><span>Tự đổi giờ: bật</span></button>
+    <button class="chip" id="vmExit"><span>Thoát (Esc)</span></button>
+  </div>
+</div>
+<div class="room-tip" id="roomTip" aria-hidden="true"></div>
 
 <header class="top">
   <a class="brand" href="#" aria-label="Học cách yêu – Học cách sống">
@@ -38,6 +59,13 @@
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span>Không gian</span>
     </button>
+    <button class="chip" id="videoBtn" aria-pressed="false" title="Chế độ thư giãn: camera tự đi quanh phòng (phím V)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor" stroke="none"/></svg>
+      <span>Thư giãn</span>
+    </button>
+    <a class="chip ui-switch" href="simple.html" onclick="try{localStorage.setItem('hcy-ui','simple')}catch(e){}" title="Chuyển sang bản đơn giản (không có phòng 3D)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg><span>Bản đơn giản</span>
+    </a>
     <button class="chip ghost" id="libraryBtn" aria-expanded="false" aria-controls="library">
       <span class="mono" id="libCount">06</span><span>chương</span>
     </button>
@@ -60,6 +88,7 @@
   <p class="kicker"><span class="mono" id="kicker">CHƯƠNG 01</span><span class="sep"></span><span id="season">Season 01</span></p>
   <h1 class="title" id="title">Hiểu chính mình</h1>
   <p class="desc" id="desc"></p>
+  <p class="quote" id="quote" aria-hidden="true"></p>
   <div class="cta">
     <button class="play-cta" id="cta">
       <span class="pp" aria-hidden="true"><i></i><i></i></span>
@@ -74,7 +103,6 @@
   </nav>
 </main>
 
-<p class="quote" id="quote" aria-hidden="true"></p>
 
 <!-- Thanh phát -->
 <footer class="bar" id="bar" aria-label="Trình phát">
@@ -125,7 +153,7 @@
 <!-- Thư viện chương -->
 <section class="library" id="library" aria-label="Thư viện chương" hidden>
   <div class="lib-head">
-    <div><span class="mono kicker-s">SEASON 01 · HÀNH TRÌNH TRƯỞNG THÀNH</span><h2>Sáu ô cửa sổ</h2></div>
+    <div><span class="mono kicker-s">SEASON 01 · HÀNH TRÌNH TRƯỞNG THÀNH</span><h2 id="libTitle">Sáu ô cửa sổ</h2></div>
     <button class="round" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="recent" id="recentWrap">

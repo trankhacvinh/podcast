@@ -149,7 +149,8 @@ const STAGE_LOOK = {
 class Stage {
   constructor(canvas) {
     this.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
+    // data-keep="1": giữ khung hình để room.js (V6) dùng canvas này làm texture cho ô cửa sổ
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: canvas.dataset.keep === '1' });
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.dpr = Math.min(devicePixelRatio || 1, 1.5);
     this.renderer.setPixelRatio(this.dpr);
@@ -180,15 +181,16 @@ class Stage {
     this.mouse = { x: .5, y: .5 };
     this.cache = new Map();
     this.resize();
-    addEventListener('resize', () => this.resize());
-    if (!REDUCED) addEventListener('pointermove', e => { this.target.mx = e.clientX / innerWidth; this.target.my = 1 - e.clientY / innerHeight; });
+    new ResizeObserver(() => this.resize()).observe(canvas);
+    if (!REDUCED) addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); this.target.mx = clamp((e.clientX - r.left) / r.width, 0, 1); this.target.my = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); });
     this.clock = new THREE.Clock();
     this.tick = this.tick.bind(this);
     requestAnimationFrame(this.tick);
   }
   resize() {
-    this.renderer.setSize(innerWidth, innerHeight, false);
-    this.u.uRes.value.set(innerWidth, innerHeight);
+    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.u.uRes.value.set(w, h);
   }
   load(url) {
     if (this.cache.has(url)) return this.cache.get(url);
@@ -242,6 +244,7 @@ class Stage {
     if (t.fly > .05 && this.look.mode === 0) this.pu.uMode.value += (1 - this.pu.uMode.value) * l; // rừng -> đom đóm
     else this.pu.uMode.value += (this.look.mode - this.pu.uMode.value) * l;
     this.renderer.render(this.scene, this.cam);
+    window.HCY_LEVEL = u.uAudio.value; // nhịp giọng đọc cho room.js
     S.onFrame && S.onFrame(dt);
   }
 }
@@ -382,6 +385,7 @@ function applyMix() {
     if (!on && !a.paused) a.pause();
   });
   store.data.mix = { ...mix }; store.save();
+  window.HCY_MIX = store.data.ambMuted ? {} : { ...mix }; // room7.js: đồ vật trong phòng theo âm thanh nền
   stage && stage.setAmbient(store.data.ambMuted ? {} : mix);
   renderMixer();
 }
@@ -440,6 +444,8 @@ function moveOrb(theme, instant) {
   if (instant || !gsap) { dialState.a = THEME_ANGLE[theme]; place(); return; }
   gsap.to(dialState, { a: THEME_ANGLE[theme], duration: 1.4, ease: 'power3.inOut', onUpdate: place });
 }
+// room7.js (chế độ video): đổi thời điểm tạm thời, không ghi đè lựa chọn đã lưu
+window.HCY_THEME = { set: t => THEMES.includes(t) && setTheme(t), restore: () => setTheme(store.data.theme === 'auto' ? autoTheme() : store.data.theme), list: THEMES };
 function setTheme(theme, instant) {
   const changed = theme !== S.theme;
   S.theme = theme;
@@ -1049,7 +1055,7 @@ function wire() {
 
   const ticks = $('#chTicks');
   DATA.chapters.forEach((c, i) => {
-    const b = document.createElement('button'); b.setAttribute('aria-label', `Chương ${c.number}: ${c.title}`); b.title = c.title;
+    const b = document.createElement('button'); b.setAttribute('aria-label', `Chương ${c.number}: ${c.title}`); b.title = c.title; b.dataset.n = pad2(c.number);
     b.onclick = () => goChapter(i); ticks.append(b);
   });
 
@@ -1156,6 +1162,8 @@ async function boot() {
   ]);
   DATA = data; PEAKS = peaks;
   $('#libCount').textContent = pad2(DATA.chapters.length);
+  const WORDS = ['Không', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười', 'Mười một', 'Mười hai'];
+  if ($('#libTitle')) $('#libTitle').textContent = `${WORDS[DATA.chapters.length] || DATA.chapters.length} ô cửa sổ`;
   const byId = DATA.chapters.findIndex(c => c.id === store.data.chapterId);
   S.ch = byId >= 0 ? byId : clamp(store.data.chapter || 0, 0, DATA.chapters.length - 1);
   try { if (!THREE) throw new Error('three.js chưa tải'); stage = new Stage($('#stage')); } catch (e) { console.warn('WebGL off', e); document.body.classList.add('no-webgl'); }
@@ -1165,6 +1173,8 @@ async function boot() {
   wire();
   await document.fonts?.ready;
   renderHero();
+  const qTheme = new URLSearchParams(location.search).get('theme'); // ?theme=morning|noon|evening|night: xem nhanh / chia sẻ
+  if (THEMES.includes(qTheme)) store.data.theme = qTheme;
   setTheme(store.data.theme === 'auto' ? autoTheme() : store.data.theme, true);
   if (store.data.mixAuto && !store.data.mix) followTheme(); else applyMix();
   const lt = lastTrack();
