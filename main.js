@@ -473,7 +473,11 @@ function sceneNo(ch) {
   if (!(n >= 1 && n <= total)) n = ((Math.max(0, n || 0) + total - 1) % total) + 1;
   return pad2(n);
 }
-const sceneUrl = (chIdx, theme = S.theme) => { const p = `assets/lofi-${sceneNo(DATA.chapters[chIdx])}-${theme}.webp`; return (window.HCY_IMAGES && window.HCY_IMAGES[p]) || ROOT + p; };
+/* Bản tóm tắt (all.mp3) là "chương" ảo SUM = -1; S.quick = đang ở chế độ Nghe nhanh */
+const SUM = -1;
+const chAt = i => i === SUM ? DATA.sumCh : DATA.chapters[i];
+const heroIdx = () => S.quick ? SUM : S.ch;
+const sceneUrl = (chIdx, theme = S.theme) => { const p = `assets/lofi-${sceneNo(chAt(chIdx))}-${theme}.webp`; return (window.HCY_IMAGES && window.HCY_IMAGES[p]) || ROOT + p; };
 function showScene(instant) {
   const url = sceneUrl(S.ch);
   if (stage) stage.show(url, instant);
@@ -489,6 +493,7 @@ function epDur(ep) { return PEAKS[ep.audio]?.duration || 0; }
 function epPos(ep) { return store.data.pos[epKey(ep)] || 0; }
 function epDone(ep) { return !!store.data.done[epKey(ep)]; }
 function findEp(key) {
+  if (DATA.summary && key === DATA.summary.audio) return { ch: SUM, ep: 0 };
   for (let c = 0; c < DATA.chapters.length; c++) {
     const e = DATA.chapters[c].episodes.findIndex(x => x.audio === key);
     if (e >= 0) return { ch: c, ep: e };
@@ -504,29 +509,32 @@ function lastTrack() {
 function resumeTarget(ch) {
   const eps = ch.episodes;
   const last = lastTrack();
-  if (last && last.ch === DATA.chapters.indexOf(ch) && !epDone(eps[last.ep])) return last.ep;
+  if (last && last.ch === (ch === DATA.sumCh ? SUM : DATA.chapters.indexOf(ch)) && !epDone(eps[last.ep])) return last.ep;
   const started = eps.findIndex(e => epPos(e) > 5 && !epDone(e));
   if (started >= 0) return started;
   const fresh = eps.findIndex(e => !epDone(e));
   return fresh >= 0 ? fresh : 0;
 }
 function renderHero() {
-  const ch = DATA.chapters[S.ch];
-  $('#bignum').textContent = pad2(ch.number);
-  $('#kicker').textContent = 'CHƯƠNG ' + pad2(ch.number);
+  const ch = chAt(heroIdx());
+  const sumDur = S.quick ? epDur(DATA.summary) : 0;
+  $('#bignum').textContent = S.quick ? (sumDur ? Math.round(sumDur / 60) + '′' : '') : pad2(ch.number);
+  $('#kicker').textContent = S.quick ? 'NGHE NHANH' + (sumDur ? ' · ' + mins(sumDur).replace('′', ' PHÚT') : '') : 'CHƯƠNG ' + pad2(ch.number);
   $('#season').textContent = DATA.series.season || 'Season 01';
   $('#desc').textContent = ch.description || '';
   $('#quote').textContent = ch.quote ? '“' + ch.quote + '”' : '';
   $('#epsCount').textContent = ch.episodes.length + ' tập';
-  document.querySelectorAll('#chTicks button').forEach((b, i) => { b.classList.toggle('cur', i === S.ch); b.setAttribute('aria-current', i === S.ch); });
+  document.body.classList.toggle('quick', S.quick);
+  document.querySelectorAll('.listen-seg button').forEach(b => b.setAttribute('aria-checked', (b.dataset.mode === 'quick') === S.quick));
+  document.querySelectorAll('#chTicks button').forEach((b, i) => { b.classList.toggle('cur', !S.quick && i === S.ch); b.setAttribute('aria-current', i === S.ch); });
   if (split) split.revert();
   $('#title').textContent = ch.title.normalize('NFC');
   if (window.SplitText) split = SplitText.create('#title', { type: 'words,chars', wordsClass: 'w' });
   renderCta();
 }
 function renderCta() {
-  const ch = DATA.chapters[S.ch];
-  const cur = S.track && S.track.ch === S.ch;
+  const hi = heroIdx(), ch = chAt(hi);
+  const cur = S.track && S.track.ch === hi;
   const i = cur ? S.track.ep : resumeTarget(ch);
   const ep = ch.episodes[i];
   const pos = cur && audio.currentTime > 0 ? audio.currentTime : epPos(ep), dur = epDur(ep);
@@ -534,7 +542,7 @@ function renderCta() {
   cta.classList.toggle('is-playing', cur && S.playing);
   if (cur && S.playing) { $('#ctaMain').textContent = 'Đang phát'; $('#ctaSub').textContent = `${ep.id} · còn ${mins(dur - pos)}`; }
   else if (pos > 5) { $('#ctaMain').textContent = 'Nghe tiếp'; $('#ctaSub').textContent = `${ep.id} · còn ${mins(dur - pos)}`; }
-  else { $('#ctaMain').textContent = i === 0 ? 'Bắt đầu nghe' : 'Nghe ' + ep.id; $('#ctaSub').textContent = MISSING.has(ep.audio) && !LOCAL.has(ep.audio) ? `${ep.id} · chưa có audio` : dur ? `${ep.id} · ${mins(dur)}` : ep.id; }
+  else { $('#ctaMain').textContent = i === 0 || S.quick ? 'Bắt đầu nghe' : 'Nghe ' + ep.id; $('#ctaSub').textContent = MISSING.has(ep.audio) && !LOCAL.has(ep.audio) ? `${ep.id} · chưa có audio` : dur ? `${ep.id} · ${mins(dur)}` : ep.id; }
   cta.dataset.ep = i;
 }
 function heroIn(dir = 1) {
@@ -548,6 +556,7 @@ function heroIn(dir = 1) {
 }
 async function goChapter(i, opts = {}) {
   i = (i + DATA.chapters.length) % DATA.chapters.length;
+  if (S.quick) { S.quick = false; store.data.listen = 'full'; opts.force = true; } // chọn một chương = chuyển sang nghe đầy đủ
   if (i === S.ch && !opts.force) return;
   const dir = i > S.ch ? 1 : -1;
   S.ch = i; store.data.chapter = i; store.data.chapterId = DATA.chapters[i].id; store.save();
@@ -638,7 +647,7 @@ function attachLocal(files) {
   const miss = files.length - pairs.length;
   toast(pairs.length ? `Đã gắn ${pairs.length} file${miss ? `, ${miss} file không khớp tên EP` : ''}` : 'Không khớp được file nào – đặt tên theo EP, vd. EP03.mp3');
   if (S.track) {
-    const cur = DATA.chapters[S.track.ch].episodes[S.track.ep];
+    const cur = chAt(S.track.ch).episodes[S.track.ep];
     if (pairs.some(([e]) => e === cur)) { const t = audio.currentTime, playing = !audio.paused; audio.src = srcFor(cur); audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; playing && audio.play().catch(() => {}); }, { once: true }); }
   }
   renderEpisodes();
@@ -676,8 +685,8 @@ function renderRecent() {
 /* ================================================================ ĐANG NGHE */
 function renderNow() {
   if (!S.track) return;
-  const ch = DATA.chapters[S.track.ch], ep = ch.episodes[S.track.ep];
-  $('#nvKicker').textContent = `ĐANG NGHE · CHƯƠNG ${pad2(ch.number)} · ${ep.id}`;
+  const ch = chAt(S.track.ch), ep = ch.episodes[S.track.ep];
+  $('#nvKicker').textContent = S.track.ch === SUM ? 'ĐANG NGHE · BẢN TÓM TẮT' : `ĐANG NGHE · CHƯƠNG ${pad2(ch.number)} · ${ep.id}`;
   $('#nvTitle').textContent = ep.title;
   $('#nvDesc').textContent = ep.description || ch.description || '';
   $('#nowArtImg').style.backgroundImage = `url('${sceneUrl(S.track.ch)}')`;
@@ -704,6 +713,7 @@ const UPNEXT_SEC = 5;
 const UN = { target: null, timer: null, tick: null, tween: null };
 const autoNext = () => store.data.autoNext ?? (DATA.settings.autoplayNext !== false);
 function nextOf(t) {
+  if (t.ch === SUM) return { ch: 0, ep: 0 };
   let { ch, ep } = t; ep++;
   if (ep >= DATA.chapters[ch].episodes.length) { ch++; ep = 0; }
   return DATA.chapters[ch] ? { ch, ep } : null;
@@ -712,7 +722,7 @@ function upNext() {
   const target = nextOf(S.track);
   if (!target) return toast('Bạn đã nghe hết mùa này. Cảm ơn đã đồng hành.');
   const ch = DATA.chapters[target.ch], ep = ch.episodes[target.ep];
-  const newChapter = target.ch !== S.track.ch;
+  const fromSum = S.track.ch === SUM, newChapter = target.ch !== S.track.ch;
   UN.target = target;
   const el = $('#upnext');
   $('#unTitle').textContent = ep.title;
@@ -720,7 +730,8 @@ function upNext() {
   $('#unAuto').checked = autoNext();
   el.hidden = false;
   if (gsap && !REDUCED) gsap.fromTo(el, { y: 30, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: .6, ease: 'expo.out' });
-  autoNext() ? startCountdown() : idleUpNext();
+  autoNext() && !fromSum ? startCountdown() : idleUpNext();
+  if (fromSum) $('#unKicker').textContent = 'MUỐN NGHE KỸ HƠN? BẮT ĐẦU BẢN ĐẦY ĐỦ';
   $('#unPlay').focus({ preventScroll: true });
 }
 function startCountdown() {
@@ -814,7 +825,7 @@ function showBar() {
 function loadTrack(chI, epI, { autoplay = true, from } = {}) {
   if (upNextOpen()) closeUpNext();
   ensureAudioGraph();
-  const ch = DATA.chapters[chI], ep = ch.episodes[epI];
+  const ch = chAt(chI), ep = ch.episodes[epI];
   const same = S.track && S.track.ch === chI && S.track.ep === epI;
   S.track = { ch: chI, ep: epI, peaks: shapePeaks(PEAKS[ep.audio]?.peaks || []), dur: epDur(ep) };
   store.data.last = { audio: ep.audio }; store.save();
@@ -826,7 +837,7 @@ function loadTrack(chI, epI, { autoplay = true, from } = {}) {
   }
   audio.playbackRate = store.data.speed;
   $('#nowTitle').textContent = ep.title;
-  $('#nowSub').textContent = `${ep.id} · Chương ${pad2(ch.number)}`;
+  $('#nowSub').textContent = chI === SUM ? `${ep.id} · cả ${DATA.chapters.length - 1} chương` : `${ep.id} · Chương ${pad2(ch.number)}`;
   $('#tDur').textContent = fmt(S.track.dur);
   updateThumb();
   showBar();
@@ -843,19 +854,20 @@ function shapePeaks(p) {
   return p.map(v => Math.pow(clamp((v - lo) / (hi - lo || 1), 0, 1), 1.6) * .92 + .08);
 }
 function playEpisode(chI, epI, from) {
-  if (chI !== S.ch) goChapter(chI);
+  if (chI === SUM) { if (!S.quick) setQuick(true); }
+  else if (chI !== S.ch || S.quick) goChapter(chI);
   loadTrack(chI, epI, { from });
 }
 function togglePlay() {
   if (upNextOpen()) return playUpNext();
   ensureAudioGraph();
-  if (!S.track) { const ch = DATA.chapters[S.ch]; return loadTrack(S.ch, resumeTarget(ch)); }
-  const cur = DATA.chapters[S.track.ch].episodes[S.track.ep];
+  if (!S.track) return loadTrack(heroIdx(), resumeTarget(chAt(heroIdx())));
+  const cur = chAt(S.track.ch).episodes[S.track.ep];
   if (MISSING.has(cur.audio) && !LOCAL.has(cur.audio)) return toast(`${cur.id} chưa có audio – tập này sẽ sớm lên sóng.`);
   audio.paused ? audio.play().catch(() => {}) : audio.pause();
 }
 function step(d) {
-  if (!S.track) return;
+  if (!S.track || S.track.ch === SUM) return;
   let { ch, ep } = S.track; ep += d;
   if (ep >= DATA.chapters[ch].episodes.length) { ch++; ep = 0; }
   if (ep < 0) { ch--; if (ch < 0) return; ep = DATA.chapters[ch].episodes.length - 1; }
@@ -864,7 +876,7 @@ function step(d) {
 }
 function savePos() {
   if (!S.track) return;
-  const ep = DATA.chapters[S.track.ch].episodes[S.track.ep];
+  const ep = chAt(S.track.ch).episodes[S.track.ep];
   store.data.pos[ep.audio] = audio.currentTime;
   if (audio.currentTime > 3) (store.data.hist ||= {})[ep.audio] = Date.now();
   if (S.track.dur && audio.currentTime > S.track.dur - 15) store.data.done[ep.audio] = true;
@@ -880,7 +892,7 @@ function setPlaying(p) {
 function mediaSession(ch, ep) {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({ title: ep.title, artist: DATA.series.author || DATA.series.title, album: ch.title,
-    artwork: [{ src: new URL(sceneUrl(DATA.chapters.indexOf(ch)), location.href).href, sizes: '960x540', type: 'image/webp' }] });
+    artwork: [{ src: new URL(sceneUrl(ch === DATA.sumCh ? SUM : DATA.chapters.indexOf(ch)), location.href).href, sizes: '960x540', type: 'image/webp' }] });
   const ms = navigator.mediaSession;
   ms.setActionHandler('play', () => audio.play()); ms.setActionHandler('pause', () => audio.pause());
   ms.setActionHandler('previoustrack', () => step(-1)); ms.setActionHandler('nexttrack', () => step(1));
@@ -893,7 +905,7 @@ function waveReveal() {
   if (!gsap || REDUCED) { W.reveal = 1; return; }
   W.reveal = 0; gsap.to(W, { reveal: 1, duration: 1.4, ease: 'power3.out' });
 }
-const curMarks = () => { if (!S.track) return []; const ep = DATA.chapters[S.track.ch].episodes[S.track.ep]; return (store.data.marks ||= {})[ep.audio] ||= []; };
+const curMarks = () => { if (!S.track) return []; const ep = chAt(S.track.ch).episodes[S.track.ep]; return (store.data.marks ||= {})[ep.audio] ||= []; };
 class WaveView {
   constructor(canvas, tip, { bar = 2, gap = 1.6, mirror = false } = {}) {
     this.c = canvas; this.ctx = canvas.getContext('2d'); this.tip = tip; this.o = { bar, gap, mirror }; this.hover = -1; this.drag = false;
@@ -1004,8 +1016,8 @@ function toast(msg) {
 function wire() {
   $('#cta').onclick = () => {
     const i = +$('#cta').dataset.ep;
-    if (S.track && S.track.ch === S.ch) return togglePlay();
-    loadTrack(S.ch, i);
+    if (S.track && S.track.ch === heroIdx()) return togglePlay();
+    loadTrack(heroIdx(), i);
   };
   $('#play').onclick = togglePlay;
   $('#back').onclick = () => audio.currentTime -= 15;
@@ -1082,14 +1094,14 @@ function wire() {
   audio.addEventListener('play', () => setPlaying(true));
   audio.addEventListener('error', () => {
     if (!S.track || !audio.getAttribute('src')) return;
-    const ep = DATA.chapters[S.track.ch].episodes[S.track.ep];
+    const ep = chAt(S.track.ch).episodes[S.track.ep];
     MISSING.add(ep.audio);
     setPlaying(false);
     if (S.userPlay) toast(`${ep.id} chưa có audio – tập này sẽ sớm lên sóng.`);
     if (S.panel === 'drawer') renderEpisodes();
     renderCta();
   });
-  audio.addEventListener('loadedmetadata', () => { if (S.track) MISSING.delete(DATA.chapters[S.track.ch].episodes[S.track.ep].audio); });
+  audio.addEventListener('loadedmetadata', () => { if (S.track) MISSING.delete(chAt(S.track.ch).episodes[S.track.ep].audio); });
   audio.addEventListener('pause', () => { setPlaying(false); savePos(); });
   audio.addEventListener('ended', () => {
     savePos();
@@ -1137,6 +1149,61 @@ function wire() {
   };
 }
 
+/* ================================================================ NGHE NHANH / ĐẦY ĐỦ + MÀN HÌNH CHÀO */
+function setQuick(q, { swap } = {}) {
+  S.quick = q; store.data.listen = q ? 'quick' : 'full'; store.save();
+  renderHero(); heroIn();
+  if (S.panel === 'drawer' && q) closePanel();
+  // swap: đổi luôn bài đang phát (đang nghe thì phát tiếp bản kia từ chỗ đã dừng)
+  if (swap && (!S.track || (S.track.ch === SUM) !== q)) {
+    const wasPlaying = !audio.paused, hi = heroIdx();
+    loadTrack(hi, resumeTarget(chAt(hi)), { autoplay: wasPlaying });
+  }
+}
+const totalHours = () => DATA.chapters.reduce((s, c) => s + c.episodes.reduce((a, e) => a + epDur(e), 0), 0) / 3600;
+const nEps = () => DATA.chapters.reduce((s, c) => s + c.episodes.length, 0);
+function buildListen() {
+  if (!DATA.summary) return;
+  const seg = document.createElement('div');
+  seg.className = 'listen-seg'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', 'Cách nghe');
+  const h = totalHours();
+  seg.innerHTML = `<button role="radio" data-mode="quick"><b>Nghe nhanh</b><small class="mono">${mins(epDur(DATA.summary))}</small></button>
+    <button role="radio" data-mode="full"><b>Nghe đầy đủ</b><small class="mono">${nEps()} tập${h ? ' · ' + h.toFixed(1).replace('.', ',') + ' giờ' : ''}</small></button>`;
+  seg.onclick = e => { const b = e.target.closest('button'); if (b && (b.dataset.mode === 'quick') !== S.quick) setQuick(b.dataset.mode === 'quick', { swap: true }); };
+  $('#hero').prepend(seg);
+}
+function showWelcome() {
+  const page = document.body.classList.contains('v7') ? 'room' : 'simple';
+  const h = totalHours();
+  const el = document.createElement('div');
+  el.className = 'welcome'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'wcTitle');
+  el.innerHTML = `<form class="wc-card">
+    <p class="mono kicker-s">${(DATA.series.season || 'SEASON 01').toUpperCase()} · PODCAST</p>
+    <h2 id="wcTitle">${DATA.series.title || 'Học cách yêu – Học cách sống'}</h2>
+    <fieldset><legend>Bạn muốn nghe thế nào?</legend>
+      <label class="wc-opt"><input type="radio" name="listen" value="quick" checked><span><b>Nghe nhanh</b><small class="mono">${mins(epDur(DATA.summary))} · một lần nghe</small><em>Một bản liền mạch đi qua cả ${DATA.chapters.length - 1} chương. Hợp khi bạn muốn nắm ý chính.</em></span></label>
+      <label class="wc-opt"><input type="radio" name="listen" value="full"><span><b>Nghe đầy đủ</b><small class="mono">${nEps()} tập${h ? ' · ' + h.toFixed(1).replace('.', ',') + ' giờ' : ''}</small><em>Đi sâu từng chương, mỗi tập 10–25 phút. Hợp khi bạn có nhiều thời gian.</em></span></label>
+    </fieldset>
+    <fieldset><legend>Nghe ở đâu?</legend>
+      <label class="wc-opt"><input type="radio" name="ui" value="room"${page === 'room' ? ' checked' : ''}><span><b>Phòng radio 3D</b><em>Căn phòng ấm có mèo, cửa sổ đổi theo giờ. Cần máy khá.</em></span></label>
+      <label class="wc-opt"><input type="radio" name="ui" value="simple"${page === 'simple' ? ' checked' : ''}><span><b>Bản đơn giản</b><em>Nhẹ, tải nhanh, hợp điện thoại.</em></span></label>
+    </fieldset>
+    <button class="play-cta wc-go" type="submit"><span class="pp" aria-hidden="true"><i></i><i></i></span><span class="cta-text"><b>Vào nghe</b><small>Đổi lại được bất cứ lúc nào</small></span></button>
+  </form>`;
+  document.body.append(el);
+  if (gsap && !REDUCED) gsap.from(el.querySelector('.wc-card'), { y: 24, opacity: 0, duration: .8, ease: 'expo.out', delay: .2 });
+  $('form', el).onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target), q = f.get('listen') === 'quick', ui = f.get('ui');
+    try { localStorage.setItem('hcy-ui', ui); } catch {}
+    setQuick(q, { swap: true });
+    if (ui !== page) return location.replace(ui === 'simple' ? 'simple.html' : 'index.html');
+    const done = () => { el.remove(); $('#cta').focus({ preventScroll: true }); };
+    gsap && !REDUCED ? gsap.to(el, { opacity: 0, duration: .5, ease: 'power2.out', onComplete: done }) : done();
+  };
+  el.querySelector('input:checked').focus({ preventScroll: true });
+}
+
 /* ================================================================ BOOT */
 function loadConfigJs() {
   return new Promise((res, rej) => {
@@ -1161,6 +1228,8 @@ async function boot() {
     window.HCY_PEAKS || fetch(ROOT + 'peaks.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
   ]);
   DATA = data; PEAKS = peaks;
+  if (DATA.summary) DATA.sumCh = { id: 'all', number: 0, title: DATA.summary.title, description: DATA.summary.description, cover: DATA.chapters[0]?.cover, episodes: [DATA.summary] };
+  S.quick = !!DATA.summary && store.data.listen !== 'full';
   $('#libCount').textContent = pad2(DATA.chapters.length);
   const WORDS = ['Không', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười', 'Mười một', 'Mười hai'];
   if ($('#libTitle')) $('#libTitle').textContent = `${WORDS[DATA.chapters.length] || DATA.chapters.length} ô cửa sổ`;
@@ -1171,6 +1240,7 @@ async function boot() {
   buildMixer();
   buildDial();
   wire();
+  buildListen();
   await document.fonts?.ready;
   renderHero();
   const qTheme = new URLSearchParams(location.search).get('theme'); // ?theme=morning|noon|evening|night: xem nhanh / chia sẻ
@@ -1178,7 +1248,10 @@ async function boot() {
   setTheme(store.data.theme === 'auto' ? autoTheme() : store.data.theme, true);
   if (store.data.mixAuto && !store.data.mix) followTheme(); else applyMix();
   const lt = lastTrack();
-  if (lt) loadTrack(lt.ch, lt.ep, { autoplay: false });
+  if (lt && (lt.ch === SUM) === S.quick) loadTrack(lt.ch, lt.ep, { autoplay: false });
+  else if (S.quick && DATA.summary) loadTrack(SUM, 0, { autoplay: false }); // lần đầu: nạp sẵn bản tóm tắt
+  else if (lt) loadTrack(S.ch, resumeTarget(DATA.chapters[S.ch]), { autoplay: false }); // lần trước nghe bản tóm tắt, giờ ở chế độ đầy đủ
+  if (DATA.summary && !store.data.listen) showWelcome();
 
   if (gsap && !REDUCED) {
     gsap.from('#stage', { opacity: 0, scale: 1.06, duration: 2.2, ease: 'power2.out' });

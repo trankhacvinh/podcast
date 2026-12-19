@@ -6,6 +6,12 @@
     "season": "Season 01",
     "author": "Học cách yêu · Học cách sống"
   },
+  "summary": {
+    "id": "Bản tóm tắt",
+    "title": "Cả hành trình trong một lần nghe",
+    "description": "Một bản nghe liền mạch đi qua cả 12 chương: giá trị bản thân, tình yêu lành mạnh, cạm bẫy khi hẹn hò, sống cùng nhau và một cuộc đời có ý nghĩa. Dành cho người muốn nắm ý chính trong một buổi.",
+    "audio": "audio/all.mp3"
+  },
   "settings": {
     "defaultTheme": "auto",
     "autoplayNext": true,
